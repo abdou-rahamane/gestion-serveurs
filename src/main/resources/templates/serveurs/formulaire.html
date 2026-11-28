@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${serveur.id == null} ? 'Nouveau serveur' : 'Modifier un serveur'">Serveur</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<header>
+    <h1>Gestion des serveurs</h1>
+</header>
+<main>
+    <div class="barre">
+        <h2 th:text="${serveur.id == null} ? 'Nouveau serveur' : 'Modifier un serveur'">Serveur</h2>
+    </div>
+
+    <form class="formulaire"
+          th:action="${serveur.id == null} ? @{/serveurs} : @{/serveurs/{id}(id=${serveur.id})}"
+          th:object="${serveur}" method="post">
+        <div class="champ">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" th:field="*{nom}" required/>
+        </div>
+        <div class="champ">
+            <label for="adresseIp">Adresse IP</label>
+            <input type="text" id="adresseIp" th:field="*{adresseIp}" placeholder="192.168.1.10" required/>
+        </div>
+        <div class="champ">
+            <label for="environnement">Environnement</label>
+            <!-- liste déroulante : une <option> par valeur de "environnements" (DEV, STAGING, PROD) -->
+            <select id="environnement" th:field="*{environnement}">
+                <option th:each="e : ${environnements}" th:value="${e}" th:text="${e}">DEV</option>
+            </select>
+        </div>
+
+        <div class="champ">
+            <label for="systemeExploitation">Système d'exploitation</label>
+            <input type="text" id="systemeExploitation" th:field="*{systemeExploitation}"/>
+        </div>
+        <div class="champ">
+            <label for="statut">Statut</label>
+            <select id="statut" th:field="*{statut}">
+                <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}">ACTIF</option>
+            </select>
+        </div>
+        <div class="champ">
+            <label for="dateMiseEnService">Date de mise en service</label>
+            <!-- type="date" → envoie "2026-11-28", converti en LocalDate grâce à @DateTimeFormat -->
+            <input type="date" id="dateMiseEnService" th:field="*{dateMiseEnService}"/>
+        </div>
+        <div class="boutons">
+            <button type="submit">Enregistrer</button>
+            <a class="bouton bouton-secondaire" th:href="@{/serveurs}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

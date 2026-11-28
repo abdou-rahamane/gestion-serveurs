@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Serveurs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<header>
+    <h1>Gestion des serveurs</h1>
+</header>
+<main>
+    <div class="barre">
+        <h2>Catalogue</h2>
+        <a class="bouton" th:href="@{/serveurs/nouveau}">Ajouter un serveur</a>
+    </div>
+
+    <p class="message" th:if="${message}" th:text="${message}">Message</p>
+
+    <!-- Q2.8 : recherche multi-critère → GET /serveurs?environnement=…&statut=…&ip=… -->
+    <form class="recherche" method="get" th:action="@{/serveurs}">
+        <!-- name = nom du @RequestParam du contrôleur -->
+        <select name="environnement">
+            <option value="">Tous les environnements</option>   <!-- "" → null → critère ignoré -->
+            <option th:each="e : ${environnements}" th:value="${e}" th:text="${e}"
+                    th:selected="${e == environnement}">DEV</option>   <!-- re-sélectionne le choix -->
+        </select>
+        <select name="statut">
+            <option value="">Tous les statuts</option>
+            <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"
+                    th:selected="${s == statut}">ACTIF</option>
+        </select>
+        <input type="search" name="ip" th:value="${ip}" placeholder="Adresse IP (partielle)"/>
+        <button type="submit" class="bouton">Rechercher</button>
+        <!-- reset=true → le contrôleur vide la session -->
+        <a class="bouton bouton-secondaire" th:href="@{/serveurs(reset=true)}">Réinitialiser</a>
+    </form>
+
+    <table th:unless="${#lists.isEmpty(serveurs)}">
+        <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Adresse IP</th>
+            <th>Environnement</th>
+            <th>Système</th>
+            <th>Statut</th>
+            <th>Mise en service</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="serveur : ${serveurs}"
+            th:class="${serveur.ancienneteJours < minAnciennete ? 'rouge' : ''}">
+            <td th:text="${serveur.nom}">nom</td>
+            <td th:text="${serveur.adresseIp}">IP</td>
+            <td th:text="${serveur.environnement}">ENV</td>
+            <td th:text="${serveur.systemeExploitation}">OS</td>
+            <td th:text="${serveur.statut}">STATUT</td>
+            <td th:text="${serveur.dateMiseEnService}">date</td>
+            <td>
+                <div class="actions">
+                    <!-- Soumettre une demande d'accès : GET /serveurs/{id}/demande → nouvelleDemande() -->
+                    <a th:href="@{/serveurs/{id}/demande(id=${serveur.id})}">Demander un accès</a>
+                    <!-- Supprimer : POST /serveurs/{id}/supprimer → supprimer() -->
+                    <form th:action="@{/serveurs/{id}/supprimer(id=${serveur.id})}" method="post"
+                          onsubmit="return confirm('Supprimer ce serveur ?');">
+                        <button type="submit" class="lien-danger">Supprimer</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p class="vide" th:if="${#lists.isEmpty(serveurs)}">Aucun serveur pour le moment.</p>
+
+    <h2>Moyenne des demandes d'accès par serveur</h2>
+    <table>
+        <thead>
+        <tr><th>Environnement</th><th>Moyenne</th></tr>
+        </thead>
+        <tbody>
+        <!-- parcourir une Map : chaque "entree" a une clé (.key) et une valeur (.value) -->
+        <tr th:each="entree : ${moyennes}">
+            <td th:text="${entree.key}">ENV</td>
+            <td th:text="${#numbers.formatDecimal(entree.value, 1, 2)}">0.00</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

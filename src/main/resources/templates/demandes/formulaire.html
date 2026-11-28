@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Demande d'accès</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<header>
+    <h1>Gestion des accès aux serveurs</h1>
+</header>
+<main>
+    <div class="barre">
+        <!-- "serveur" : déposé par nouvelleDemande() pour afficher ses infos -->
+        <h2 th:text="'Demande d\'accès au serveur ' + ${serveur.nom}">Demande d'accès</h2>
+    </div>
+    <p th:text="${serveur.adresseIp} + ' — ' + ${serveur.environnement} + ' — ' + ${serveur.statut}">infos</p>
+
+    <!-- envoi → POST /serveurs/{id}/demande → soumettreDemande() ; l'id du serveur est DANS L'URL -->
+    <form class="formulaire" th:action="@{/serveurs/{id}/demande(id=${serveur.id})}"
+          th:object="${demande}" method="post">
+        <div class="champ">
+            <label for="nomDemandeur">Nom du demandeur</label>
+            <input type="text" id="nomDemandeur" th:field="*{nomDemandeur}" required/>
+        </div>
+        <div class="champ">
+            <label for="email">Email</label>
+            <input type="email" id="email" th:field="*{email}" required/>
+        </div>
+        <div class="champ">
+            <label for="niveauAcces">Niveau d'accès</label>
+            <!-- une <option> par valeur de "niveaux" : LECTURE, ECRITURE, ADMIN -->
+            <select id="niveauAcces" th:field="*{niveauAcces}">
+                <option th:each="n : ${niveaux}" th:value="${n}" th:text="${n}">LECTURE</option>
+            </select>
+        </div>
+        <!-- date et statut : fixés par le SERVICE (date du jour, EN_ATTENTE) -->
+        <div class="boutons">
+            <button type="submit">Soumettre la demande</button>
+            <a class="bouton bouton-secondaire" th:href="@{/serveurs}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
